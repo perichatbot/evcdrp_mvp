@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Route Optimization Input</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+<body class="center-page">
+    <div class="login-box vehicle-form">
+        <h2>⚡ Route Optimization Input</h2>
+        <p>Enter current vehicle data for accurate route planning.</p>
+        
+        <form method="POST">
+            {% if error %}<p class="error-message">{{ error }}</p>{% endif %}
+
+            <label for="current_battery">Current Battery (%)</label>
+            <input type="number" name="current_battery" id="current_battery" placeholder="e.g., 95" required min="0" max="100">
+
+            <label for="load_kg">Current Load (kg)</label>
+            <input type="number" name="load_kg" id="load_kg" placeholder="Total load currently in vehicle" required min="0">
+
+            <label for="temperature">Ambient Temperature (°C)</label>
+            <input type="number" name="temperature" id="temperature" placeholder="e.g., 25" required>
+
+            <label for="ride_mode">Current Ride Mode</label>
+            <select name="ride_mode" id="ride_mode" required>
+                <option value="normal">Normal</option>
+                <option value="eco">Eco (Battery Saving)</option>
+                <option value="sport">Sport (Fastest)</option>
+            </select>
+
+            <button type="submit" class="action-btn assign-btn">
+                Optimize Order Sequence 
+            </button>
+        </form>
+        <div class="back-link"><a href="{{ url_for('partner_orders') }}">← Back to Orders</a></div>
+    </div>
+</body>
+</html>

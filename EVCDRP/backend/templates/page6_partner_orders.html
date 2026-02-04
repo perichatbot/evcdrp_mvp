@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Partner Orders</title>
+   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <header class="dashboard-header partner-header">
+            <h2>Assigned Orders - Vehicle {{ vehicle_number }}</h2>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </header>
+
+        <main class="content-area">
+            {% if orders %}
+            <div class="card order-card">
+                <h3>📦 Pending Deliveries ({{ orders|length }} total)</h3>
+                <table class="data-table">
+                    <tr>
+                        <th>#</th>
+                        <th>Customer Name</th>
+                        <th>Address</th>
+                        <th>Load (kg)</th>
+                        <th>Status</th>
+                    </tr>
+                    {% for order in orders %}
+                    <tr>
+                        <td>{% if order.sequence_order > 0 %}#{{ order.sequence_order }}{% else %}{{ order.id }}{% endif %}</td> 
+                        <td>{{ order.customer_name }}</td>
+                        <td>{{ order.address }}</td>
+                        <td>{{ order.load_kg }}</td>
+                        <td>{{ order.status }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+                
+                <div class="action-section">
+                    <a href="{{ url_for('optimize_route') }}" class="action-btn route-btn">
+                        Continue to Route Optimization
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="card empty-card">
+                <h3>🎉 No Pending Orders Assigned</h3>
+                <p>Check back later or contact your Hub Admin.</p>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>

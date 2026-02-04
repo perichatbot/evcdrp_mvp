@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Partner Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+<body class="center-page">
+    <div class="login-box">
+        <h2>Partner Login 🛵</h2>
+        <form method="POST">
+            {% if error %}
+                <p class="error-message">{{ error }}</p>
+            {% endif %}
+            <input type="text" name="vehicle_number" placeholder="Vehicle Number (e.g., EV101)" required>
+            <button type="submit" class="login-button">Login</button>
+        </form>
+        <div class="back-link"><a href="{{ url_for('login_select') }}">← Back to Role Select</a></div>
+    </div>
+</body>
+</html>

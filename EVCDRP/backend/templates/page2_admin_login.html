@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+<body class="center-page">
+    <div class="login-box">
+        <h2>Admin Login 👑</h2>
+        <form method="POST">
+            {% if error %}
+                <p class="error-message">{{ error }}</p>
+            {% endif %}
+            <input type="text" name="hub_name" placeholder="Hub Name" required>
+            <input type="text" name="location" placeholder="Location" required>
+            <input type="password" name="password" placeholder="Password (Fixed: 123)" required value="123">
+            <button type="submit" class="login-button">Login</button>
+        </form>
+        <div class="back-link"><a href="{{ url_for('login_select') }}">← Back to Role Select</a></div>
+    </div>
+</body>
+</html>

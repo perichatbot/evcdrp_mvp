@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register New EV</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+<body class="center-page">
+    <div class="login-box vehicle-form">
+        <h2>➕ Register New EV</h2>
+        <form method="POST">
+            {% if error %}<p class="error-message">{{ error }}</p>{% endif %}
+            
+            <input type="text" name="vehicle_number" placeholder="Vehicle Number (e.g., EV102)" required>
+            <input type="text" name="hub_name" placeholder="Assigned Hub Name" required>
+            <input type="text" name="brand" placeholder="Brand (e.g., Tata)" required>
+            <input type="text" name="model" placeholder="Model (e.g., Nexon EV)" required>
+            <input type="number" name="battery_range" placeholder="Battery Range (km)" required min="50" max="500">
+            <input type="number" name="year_of_manufaturing" placeholder="Year of Manufacture (YYYY)" required min="2018" max="2025">
+
+            <button type="submit" class="action-btn">Register Vehicle</button>
+        </form>
+        <div class="back-link"><a href="{{ url_for('admin_dashboard') }}">← Back to Dashboard</a></div>
+    </div>
+</body>
+</html>

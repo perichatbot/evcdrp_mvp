@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Select User Role</title>
+   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+</div>
+<body class="center-page">
+    <div class="selection-container">
+        <h1>Welcome to EV Delivery System</h1>
+        <p>Please select your role to log in:</p>
+        <div class="role-grid">
+            <a href="{{ url_for('admin_login') }}" class="role-card admin">
+                <i class="icon">👑</i>
+                <h2>Admin</h2>
+                <p>Manage fleet, register vehicles, and assign orders.</p>
+            </a>
+            <a href="{{ url_for('partner_login') }}" class="role-card partner">
+                <i class="icon">🛵</i>
+                <h2>Delivery Partner</h2>
+                <p>View assigned orders and delivery route.</p>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

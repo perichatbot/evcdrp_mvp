@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Route Visualization</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/SVRKdeZ1V+zI/oK4"
+        crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20n6aR4v7jY53DqfSg8x40BvEwHkOQh80xT5nB7tW21"
+        crossorigin=""></script>
+
+    <style>
+        body { font-family: sans-serif; background-color: #f4f7f6; margin: 0; padding: 0; }
+        .dashboard-wrapper { max-width: 1200px; margin: 30px auto; padding: 20px; background-color: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); }
+        
+        .dashboard-header { display: flex; justify-content: space-between; align-items: center; background-color: #28a745; color: white; padding: 15px; border-radius: 8px 8px 0 0; }
+        .dashboard-header h2 { margin: 0; }
+        .dashboard-header p { margin: 0; font-size: 0.9em; }
+        .logout-btn { text-decoration: none; background-color: #dc3545; color: white; padding: 8px 15px; border-radius: 5px; }
+
+        .content-area { padding: 20px 0; }
+        .card { border: 1px solid #ccc; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        
+        #map {
+            height: 600px; 
+            width: 100%;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        .navigate-section {
+            text-align: center;
+            margin-top: 10px;
+        }
+        .route-btn { 
+            padding: 10px 20px; 
+            background-color: #ffc107; 
+            color: #333; 
+            border: none; 
+            border-radius: 5px; 
+            text-decoration: none; 
+            font-weight: bold;
+            display: inline-block;
+            transition: background-color 0.3s;
+            margin: 5px; 
+        }
+        .route-btn:hover {
+            background-color: #e0a800;
+        }
+
+        .sequence-list .data-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .sequence-list .data-table th, .sequence-list .data-table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        .sequence-list .data-table th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <header class="dashboard-header partner-header">
+            <h2>Optimal Delivery Route Map</h2>
+            <p>Total Stops: {{ ordered_orders | length }} | Total Distance: <strong>{{ total_distance }} km</strong></p>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </header>
+
+        <main class="content-area">
+            
+            {% if error %}
+                <div class="card" style="background-color: #f8d7da; color: #721c24; border-color: #f5c6cb;">
+                    <p>{{ error }}</p>
+                </div>
+            {% endif %}
+
+            <div class="card">
+                <h3>🗺️ Route Visualization: Hub → {{ ordered_orders | length }} Stops</h3>
+                <div id="map"></div>
+                
+                <div class="navigate-section">
+                    <h3>🚗 Segmented Navigation Links (Max 10 Stops per Link)</h3>
+                    {% if route_links %}
+                        {% for link in route_links %}
+                            <a href="{{ link.url }}" target="_blank" class="route-btn">
+                                {{ link.name }} (Open Maps)
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <p>No navigation links generated. Please check your route calculation.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card sequence-list">
+                <h3>📝 Full Order List in Sequence</h3>
+                <table class="data-table sequence-table">
+                    <tr><th>#</th><th>Customer Name</th><th>Address</th></tr>
+                    {% for order in ordered_orders %}
+                    <tr>
+                        <td>{{ order.sequence_order }}</td>
+                        <td>{{ order.customer_name }}</td>
+                        <td>{{ order.address }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            
+            <a href="{{ url_for('partner_orders') }}" class="route-btn" style="float: right;">← Back to Orders</a>
+
+        </main>
+    </div>
+
+    <script>
+        // Data passed from Flask
+        var routeCoordinates = {{ route_coords | tojson }}; 
+        var ordersData = {{ ordered_orders | tojson }};
+
+        // Initialize Map
+        if (routeCoordinates.length === 0) {
+            console.error("No route coordinates available.");
+            document.getElementById('map').innerHTML = "<p style='text-align:center; padding-top: 250px;'>No coordinates to display the map.</p>";
+        } else {
+            var centerLat = routeCoordinates[0][0];
+            var centerLon = routeCoordinates[0][1];
+            
+            var map = L.map('map').setView([centerLat, centerLon], 12);
+
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Define icons
+            var hubIconHtml = '<div style="background-color: blue; color: white; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; text-align: center; line-height: 24px; font-weight: bold;">HUB</div>';
+            var hubIcon = L.divIcon({className: 'hub-icon', html: hubIconHtml, iconSize: [30, 30]});
+            
+            // Add markers and popups for all stops
+            routeCoordinates.forEach(function(coord, index) {
+                var lat = coord[0];
+                var lon = coord[1];
+                var marker;
+                var popupText;
+
+                if (index === 0) {
+                    // Hub (Start) marker
+                    marker = L.marker([lat, lon], {icon: hubIcon}).addTo(map);
+                    popupText = "<b>HUB (Start Point)</b>";
+                } else {
+                    // Delivery stop marker 
+                    var sequenceNumber = index;
+                    // Find the corresponding order data using the sequence number
+                    var order = ordersData.find(o => o.sequence_order === sequenceNumber);
+                    
+                    var customIcon = L.divIcon({
+                        className: 'stop-icon', 
+                        html: '<div style="background-color: red; color: white; border-radius: 50%; text-align: center; line-height: 25px; width: 30px; height: 30px; font-weight: bold;">' + sequenceNumber + '</div>', 
+                        iconSize: [30, 30]
+                    });
+                    
+                    marker = L.marker([lat, lon], {icon: customIcon}).addTo(map);
+                    
+                    if (order) {
+                        popupText = `<b>Stop #${sequenceNumber}</b><br>${order.customer_name}<br>${order.address}`;
+                    } else {
+                        // Fallback if data is inconsistent
+                         popupText = `<b>Stop #${sequenceNumber}</b><br>Address: ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+                    }
+                }
+
+                marker.bindPopup(popupText);
+            });
+
+            // Draw the route line, connecting points in the optimized order
+            if (routeCoordinates.length > 1) {
+                var polyline = L.polyline(routeCoordinates, {color: 'blue', weight: 4}).addTo(map);
+                
+                // Fit the map bounds to the entire route
+                if (polyline.getBounds().isValid()) {
+                    map.fitBounds(polyline.getBounds(), {padding: [50, 50]});
+                }
+            }
+        }
+
+    </script>
+</body>
+</html>

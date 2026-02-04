@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Optimized Route Summary</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    
+    <style>
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        .navigate-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .segment-table {
+            width: 100%;
+            margin-top: 20px;
+        }
+        .segment-table th, .segment-table td {
+            text-align: left;
+            padding: 10px;
+        }
+        .segment-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .segment-table strong {
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <header class="dashboard-header partner-header">
+            <h2>Optimal Delivery Route Summary</h2>
+            <p>Ready to Navigate? Vehicle Battery: <strong>{{ route_data.vehicle_input.battery }}%</strong> | Mode: <strong>{{ route_data.vehicle_input.mode | upper }}</strong></p>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </header>
+
+        <main class="content-area">
+            
+            <div class="card route-details">
+                <h3>📊 Route Metrics</h3>
+                
+                <div class="metrics-grid">
+                    <div>
+                        <strong>Total Distance:</strong> 
+                        <span class="metric-value">{{ total_distance }} km</span>
+                    </div>
+                    <div>
+                        <strong>Est. Travel Time:</strong> 
+                        <span class="metric-value">{{ estimated_time }}</span>
+                    </div>
+                    <div>
+                        <strong>Start Location:</strong> 
+                        <span class="metric-value">Hub ({{ route_data.start_coord[0] }}, {{ route_data.start_coord[1] }})</span>
+                    </div>
+                </div>
+                
+                <h3>📍 Detailed Navigation Segments</h3>
+                <table class="data-table segment-table">
+                    <tr><th>Segment</th><th>From</th><th>To (Customer)</th><th>Distance (km)</th></tr>
+                    {% for segment in route_segments %}
+                    <tr>
+                        <td>Route Segment {{ loop.index }}</td>
+                        <td><strong>{{ segment.from }}</strong></td>
+                        <td>{{ segment.to }}</td>
+                        <td>{{ segment.distance }} km</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+                
+                <div class="navigate-section">
+                    <a href="{{ url_for('start_navigation_link') }}" target="_blank" class="action-btn assign-btn route-btn">
+                        Start Navigation to Stop #1 (Open Maps)
+                    </a>
+                </div>
+            </div>
+
+            <div class="card sequence-list">
+                <h3>📝 Full Order List in Sequence</h3>
+                <table class="data-table sequence-table">
+                    <tr><th>#</th><th>Customer Name</th><th>Address</th><th>Load (kg)</th></tr>
+                    {% for order in ordered_orders %}
+                    <tr>
+                        <td>{{ order.sequence_order }}</td>
+                        <td>{{ order.customer_name }}</td>
+                        <td>{{ order.address }}</td>
+                        <td>{{ order.load_kg }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+        </main>
+    </div>
+</body>
+</html>
